@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   THE Hifex Trader | Linking Options
+  </title>
+  <link href="css\boxicons.min.css" rel="stylesheet"/>
+  <link href="css\header-nav.css" rel="stylesheet"/>
+  <link href="css\theme.css" rel="stylesheet"/>
+  <style>
+   body {
+        background-image: url("https://unsplash.com/photos/red-and-blue-light-streaks-fiXLQXAhCfk");
+        background-size: cover;
+        background-position: center;
+      }
+
+        .iframe-container {
+            position: relative;
+            width: 60%;
+            height: 800px;
+            resize: both;
+            overflow: auto;
+            transition: height 3s ease-in-out;
+        }
+
+        .iframe-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .iframe-container.active {
+            height: 100%;
+        }
+
+        .iframe-container.active iframe {
+            display: none;
+        }
+
+        .iframe-container.active + button {
+            display: none;
+        }
+      
+    .tab-container {
+      display: flex;
+      flex-direction: column;
+      height: 80vh;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      background: rgb(2,0,36);
+      background: linear-gradient(189deg, rgba(34, 197, 94, 0.3) 50%, rgba(2,0,36,1) 90%);
+        }
+
+.container {
+  text-align: center;
+}
+
+h1 {
+  color: #ffffff;
+  text-align: center;
+  margin-top: 30px;
+}
+
+h2 {
+  color: #ffffff;
+  text-align: center;
+  font-size: large;
+}
+
+        /* Main content area styling */
+        .main-content {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+            min-height: calc(100vh - 60px);
+            margin-top: 60px;
+            transition: all 0.3s ease;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-content.expanded {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+
+        /* Content Container - Perfectly Centered */
+        .content-container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        /* Modern Page Title */
+        .page-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: var(--green-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        .page-subtitle {
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            color: var(--light-green);
+            margin-bottom: 60px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        @keyframes titleGlow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.2); }
+        }
+
+        /* Modern Glass Card */
+        .modern-glass-card {
+            display: none;
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            margin: 40px auto;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            animation: cardSlideUp 1s ease-out 0.3s both;
+        }
+
+        .modern-glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--green-gradient);
+            opacity: 0.8;
+        }
+
+        .modern-glass-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.1) 0%, transparent 70%);
+            animation: cardGlow 8s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        .modern-glass-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 35px 70px rgba(34, 197, 94, 0.3);
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes cardGlow {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        /* Card Content */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--glass-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--light-color);
+            border: 2px solid var(--glass-border);
+        }
+
+        .card-info h3 {
+            font-size: 18px;
+            color: var(--light-color);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .card-info p {
+            font-size: 14px;
+            color: var(--light-green);
+            opacity: 0.8;
+        }
+
+        .card-balance {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: var(--light-green);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 800;
+            background: var(--green-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        /* Modern Action Buttons - Green Glass Theme */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-top: 0px;
+            align-items: center;
+            justify-content: center;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .modern-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px 40px;
+  border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+  cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            backdrop-filter: blur(20px);
+            background: var(--glass-green);
+            border: 1px solid var(--glass-border);
+            color: var(--light-color);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, 0.2);
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .modern-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .modern-btn:hover::before {
+            left: 100%;
+        }
+
+        .modern-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: var(--primary-green);
+            border-color: var(--accent-green);
+            box-shadow: 0 25px 50px rgba(34, 197, 94, 0.4);
+        }
+
+        /* All buttons now use consistent green glass design */
+        .modern-btn-primary {
+            background: var(--glass-green);
+            border: 1px solid var(--accent-green);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, 0.3);
+        }
+
+        .modern-btn-primary:hover {
+            background: var(--primary-green);
+            border-color: var(--light-green);
+            box-shadow: 0 25px 50px rgba(34, 197, 94, 0.5);
+        }
+
+        .modern-btn-secondary {
+            background: var(--glass-green);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, 0.2);
+        }
+
+        .modern-btn-secondary:hover {
+            background: var(--primary-green);
+            border-color: var(--accent-green);
+            box-shadow: 0 25px 50px rgba(34, 197, 94, 0.4);
+        }
+
+        .modern-btn-accent {
+            background: var(--glass-green);
+            border: 1px solid var(--accent-green);
+            box-shadow: 0 15px 35px rgba(34, 197, 94, 0.2);
+        }
+
+        .modern-btn-accent:hover {
+            background: var(--primary-green);
+            border-color: var(--light-green);
+            box-shadow: 0 25px 50px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn-icon {
+            font-size: 20px;
+        }
+
+        /* TradingView Widget Styling */
+        .tradingview-widget-container {
+            background: var(--glass-white);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Tab styling */
+        .tab-container {
+            width: 100%;
+        }
+
+        .tab-bar {
+            background: var(--surface-glass);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+        }
+
+        /* Video background */
+        .back-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+  /* Media Query for Small Screens (Phones) */
+@media only screen and (max-width: 768px) {
+  button{
+    font-size: 24px;
+          }
+          
+          .main-content {
+            margin-left: 60px;
+            width: calc(100% - 60px);
+          }
+          
+          .main-content.expanded {
+            margin-left: 100%;
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .page-subtitle {
+                font-size: 1.1rem;
+                margin-bottom: 40px;
+            }
+            
+            .modern-glass-card {
+                padding: 30px;
+                margin: 30px auto;
+            }
+            
+                         .action-buttons {
+                 gap: 20px;
+                 margin-top: 0px;
+             }
+             
+             .modern-btn {
+                 padding: 18px 35px;
+                 font-size: 15px;
+                 max-width: 300px;
+             }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                margin-left: 50px;
+                width: calc(100% - 50px);
+                padding: 15px;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+            
+            .page-subtitle {
+                font-size: 1rem;
+                margin-bottom: 30px;
+            }
+            
+            .modern-glass-card {
+                padding: 25px;
+                margin: 20px auto;
+                max-width: 350px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .card-info h3 {
+                font-size: 16px;
+            }
+            
+            .balance-amount {
+                font-size: 28px;
+            }
+            
+                         .action-buttons {
+                 gap: 18px;
+                 margin-top: 0px;
+             }
+             
+             .modern-btn {
+                 padding: 16px 30px;
+                 font-size: 14px;
+                 max-width: 280px;
+             }
+             
+             .btn-icon {
+                 font-size: 18px;
+             }
+        }
+
+        @media (max-width: 360px) {
+            .main-content {
+                margin-left: 45px;
+                width: calc(100% - 45px);
+                padding: 10px;
+            }
+            
+            .page-title {
+                font-size: 1.8rem;
+            }
+            
+            .modern-glass-card {
+                padding: 20px;
+                max-width: 300px;
+            }
+            
+            .balance-amount {
+                font-size: 24px;
+            }
+            
+                         .action-buttons {
+                 gap: 15px;
+                 margin-top: 0px;
+             }
+             
+             .modern-btn {
+                 padding: 14px 25px;
+                 font-size: 13px;
+                 max-width: 250px;
+             }
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #333333 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary-green);
+            margin-bottom: 2rem;
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% { 
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .progress-container {
+            width: 300px;
+            height: 4px;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), var(--secondary-green), var(--primary-green));
+            border-radius: 2px;
+            width: 0%;
+            animation: progress 2.5s ease-in-out forwards;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Animated background for loading screen */
+        .loading-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(34, 197, 94, 0.05) 0%, transparent 50%);
+            animation: backgroundShift 8s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% { 
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        /* Hide content initially */
+        body {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+  </style>
+ </head>
+ <body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+   <div class="loading-text">
+    Hifex Trader
+   </div>
+   <div class="progress-container">
+    <div class="progress-bar">
+    </div>
+   </div>
+  </div>
+  <!-- Animated Background -->
+  <div class="animated-bg">
+   <div class="flow-element flow-1">
+   </div>
+   <div class="flow-element flow-2">
+   </div>
+   <div class="flow-element flow-3">
+   </div>
+  </div>
+  <!-- Modern Navigation -->
+  <nav class="main-nav">
+   <div class="nav-container">
+    <div class="nav-left">
+     <div class="menu-icon" id="menu-icon">
+      <i class="bx bx-menu">
+      </i>
+     </div>
+     <div class="logo">
+      Hifex Trader
+     </div>
+    </div>
+    <div class="nav-center">
+     <div class="account-display">
+      <span class="account-label">
+       Account:
+      </span>
+      <span class="account-value" id="navAccountName">
+       Hifex Trader
+      </span>
+     </div>
+     <div class="balance-display">
+      <span class="balance-label">
+       Balance:
+      </span>
+      <span class="balance-value" id="navBalance">
+       $0.00
+      </span>
+     </div>
+    </div>
+    <div class="nav-actions">
+     <button class="login-btn" onclick="navigateTo('linkoptions.html')">
+      <i class="bx bx-log-in">
+      </i>
+      LOGIN
+     </button>
+     <select class="account-select" id="accountSelect" onchange="handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4)">
+      <option selected="" value="acct1">
+       Real Account
+      </option>
+      <option value="acct2">
+       Demo Account
+      </option>
+      <option value="acct3">
+       Wallet Real Account
+      </option>
+      <option value="acct4">
+       Wallet Demo Account
+      </option>
+     </select>
+     <div class="status-indicators">
+      <div class="status-item" title="Authentication Status">
+       <span class="status-label">
+        AUTH
+       </span>
+       <div class="status-dot" id="auth-status-indicator">
+       </div>
+      </div>
+      <div class="status-item" title="WebSocket Connection">
+       <span class="status-label">
+        LIVE
+       </span>
+       <div class="status-dot" id="websocket-status-indicator">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </nav>
+  <!-- Side Navigation -->
+  <div class="side-navbar">
+   <ul>
+    <li data-tooltip="Home" onclick="navigateTo('index.html')">
+     <div class="initial">
+      <i class="bx bx-home-alt-2">
+      </i>
+     </div>
+     <div class="text">
+      Home
+     </div>
+    </li>
+    <li data-tooltip="Even/Odd Trader" onclick="navigateTo('3evenoddtrader.html')">
+     <div class="initial">
+      EO
+     </div>
+     <div class="text">
+      Even/Odd
+     </div>
+    </li>
+    <li data-tooltip="Over/Under Trader" onclick="navigateTo('4overundertrader.html')">
+     <div class="initial">
+      OU
+     </div>
+     <div class="text">
+      Over/Under
+     </div>
+    </li>
+    <li data-tooltip="Match/Differ Trader" onclick="navigateTo('5matchdiffertrader.html')">
+     <div class="initial">
+      MD
+     </div>
+     <div class="text">
+      Match/Differ
+     </div>
+    </li>
+    <li data-tooltip="Rise/Fall Trader" onclick="navigateTo('6risefalltrader.html')">
+     <div class="initial">
+      RF
+     </div>
+     <div class="text">
+      Rise/Fall
+     </div>
+    </li>
+    <li data-tooltip="Trading Tools" onclick="navigateTo('tools.html')">
+     <div class="initial">
+      T
+     </div>
+     <div class="text">
+      Tools
+     </div>
+    </li>
+    <li data-tooltip="CFD Trading" onclick="navigateTo('9newtraderprice.html')">
+     <div class="initial">
+      CFD
+     </div>
+     <div class="text">
+      CFD Trader
+     </div>
+    </li>
+    <li data-tooltip="Copy Trading" onclick="navigateTo('10copytrade.html')">
+     <div class="initial">
+      CT
+     </div>
+     <div class="text">
+      Copy Trade
+     </div>
+    </li>
+    <li data-tooltip="Connect Account" onclick="redirectToOAuth()">
+     <div class="initial">
+      C
+     </div>
+     <div class="text">
+      Connect
+     </div>
+    </li>
+   </ul>
+  </div>
+  <!-- Main Content Area -->
+  <div class="main-content">
+   <div class="tab-container">
+    <div class="tab-content">
+     <div class="tab-pane active" id="tab1">
+      <div class="content-container">
+       <h1 class="page-title">
+        Account Linking
+       </h1>
+       <p class="page-subtitle">
+        Connect your Deriv account to start trading with Hifex Trader
+       </p>
+       <div class="modern-glass-card">
+        <div class="card-header">
+         <div class="card-info">
+          <h3>
+           Trading Account
+          </h3>
+          <p>
+           Hifex Trader Platform
+          </p>
+         </div>
+         <div class="card-icon">
+          <i class="bx bx-credit-card">
+          </i>
+         </div>
+        </div>
+        <div class="card-balance">
+         <div class="balance-label">
+          Current Balance
+         </div>
+         <div class="balance-amount" id="cardBalance">
+          $0.00
+         </div>
+         <div style="font-size: 14px; color: var(--light-green); opacity: 0.8;">
+          <span id="cardTime">
+           12:00 PM
+          </span>
+          â¢
+          <span id="cardDate">
+           Dec 24
+          </span>
+         </div>
+        </div>
+       </div>
+       <div class="action-buttons">
+        <button class="modern-btn modern-btn-primary" onclick="redirectToOAuth()">
+         <i class="bx bx-link-external btn-icon">
+         </i>
+         Automatic Linking
+        </button>
+        <button class="modern-btn modern-btn-secondary" onclick="window.location.href = 'manual.html'" style="display: none;">
+         <i class="bx bx-cog btn-icon">
+         </i>
+         Manual Setup
+        </button>
+        <button class="modern-btn modern-btn-accent" onclick="navigateTo('3evenoddtrader.html')">
+         <i class="bx bx-trending-up btn-icon">
+         </i>
+         Start Trading
+        </button>
+       </div>
+      </div>
+      <!-- Hidden elements for compatibility -->
+      <div style="display: none;">
+       <div id="acctValue">
+       </div>
+       <div id="balance">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+   function navigateTo(url) {
+    window.location.href = url;
+  }
+
+        ////////////////////////////////////////////////////////
+    //////////////////////////TEMPLATE CODE/////////////////
+    ////////////////////////////////////////////////////////
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const token1 = sessionStorage.getItem("token1");
+    const token2 = sessionStorage.getItem("token2");
+        const token3 = sessionStorage.getItem("token3");
+        const token4 = sessionStorage.getItem("token4");
+    const acct1 = sessionStorage.getItem("acct1");
+    const acct2 = sessionStorage.getItem("acct2");
+        const acct3 = sessionStorage.getItem("acct3");
+        const acct4 = sessionStorage.getItem("acct4");
+    const cur1 = sessionStorage.getItem("cur1");
+    const cur2 = sessionStorage.getItem("cur2");
+        const cur3 = sessionStorage.getItem("cur3");
+        const cur4 = sessionStorage.getItem("cur4");
+
+        ////STATUS INDICATORS - Updated for modern design
+    function updateAuthStatusIndicator(isAuthenticated) {
+      const authStatusIndicator = document.getElementById('auth-status-indicator');
+            if (authStatusIndicator) {
+                authStatusIndicator.className = isAuthenticated ? 'status-dot connected' : 'status-dot';
+            }
+    }
+
+    function updateWebSocketStatusIndicator(isOpen) {
+      const websocketStatusIndicator = document.getElementById('websocket-status-indicator');
+            if (websocketStatusIndicator) {
+                websocketStatusIndicator.className = isOpen ? 'status-dot connected' : 'status-dot';
+            }
+    }
+    
+    ////CONNECTION AND GET BALANCE////THERE ARE CHANGES IN CLOSE AND OPEN EVENT
+        const app_id = sessionStorage.getItem("app_id_session");
+        let websocket = null;
+    let isConnectionClosed = false;
+    let auth_token = '';
+
+    // Check if selectedAccount is stored in session storage
+    const storedAccount = sessionStorage.getItem("selectedAccount");
+
+    // If storedAccount exists, set selectedAccount to its value
+    const selectedAccount = storedAccount ? storedAccount : "acct1";
+
+    // Update the account selection dropdown with the stored value
+    const accountSelect = document.getElementById("accountSelect");
+    accountSelect.value = selectedAccount;
+
+    // Add debounced event listeners for account selection
+    let accountSelectionTimeout;
+    
+    accountSelect.addEventListener("change", function() {
+        const selectedAccount = accountSelect.value;
+        sessionStorage.setItem("selectedAccount", selectedAccount);
+        
+        // Clear existing timeout
+        clearTimeout(accountSelectionTimeout);
+        
+        // Debounce the account selection
+        accountSelectionTimeout = setTimeout(() => {
+                handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+        }, 300);
+    });
+
+    // Move initial account selection to after DOM load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial account selection with delay to prevent race conditions
+        setTimeout(() => {
+            handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+        }, 500);
+    });
+
+    function handleAccountSelection(acct1,acct2,acct3,acct4,token1,token2,token3,token4) {
+      const accountSelect = document.getElementById('accountSelect');
+      const selectedAccount = accountSelect ? accountSelect.value : sessionStorage.getItem("selectedAccount") || "acct1";
+
+      // Validate token before connecting
+      let auth_token = '';
+      if (selectedAccount === 'acct1') {
+        auth_token = token1;
+      } else if (selectedAccount === 'acct2') {
+        auth_token = token2;
+      } else if (selectedAccount === 'acct3') {
+        auth_token = token3;
+      } else if (selectedAccount === 'acct4') {
+        auth_token = token4;
+      }
+
+      // Check if token is valid before proceeding
+      if (!auth_token) {
+        console.log('No valid token found for account:', selectedAccount);
+        updateAuthStatusIndicator(false);
+        updateWebSocketStatusIndicator(false);
+        return;
+      }
+
+      if (websocket) {
+                isConnectionClosed = true;
+        websocket.close();
+        
+        // Add delay before opening new connection
+        setTimeout(() => {
+          openWebSocketConnection(auth_token, selectedAccount);
+        }, 1000);
+      } else {
+        openWebSocketConnection(auth_token, selectedAccount);
+      }
+    }
+
+    function openWebSocketConnection(auth_token, selectedAccount) {
+      websocket = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${app_id}`);
+      
+      websocket.addEventListener('open', (event) => {
+        console.log('Websocket connection established:', event);
+        console.log('Connecting with token for account:', selectedAccount);
+
+        const authPayload = JSON.stringify({
+          authorize: auth_token,
+        });
+
+        websocket.send(authPayload);
+      });
+      
+      websocket.addEventListener('message', (event) => {
+      const receivedMessage = JSON.parse(event.data);
+      if (receivedMessage.msg_type === 'authorize') {
+          console.log('Authorization successful:', receivedMessage);
+          const balanceRequest = JSON.stringify({
+                      balance: 1,
+                      account: 'current',
+                      subscribe: 1,
+                      passthrough: {},
+                      req_id: 1
+                  });
+          websocket.send(balanceRequest);
+          
+          // Update account display
+          const accountDisplayName = selectedAccount === 'acct1' ? 'Real Account' : 'Demo Account';
+          if (document.getElementById("navAccountName")) {
+              document.getElementById("navAccountName").innerText = accountDisplayName;
+          }
+          
+          if (selectedAccount === 'acct1') {
+            document.getElementById("acctValue").innerText = acct1 ? acct1 : "Not Linked";
+          } else if (selectedAccount === 'acct2') {
+            document.getElementById("acctValue").innerText = acct2 ? acct2 : "Not Linked";
+          } else if (selectedAccount === 'acct3') {
+            document.getElementById("acctValue").innerText = acct3 ? acct3 : "Not Linked";
+          } else if (selectedAccount === 'acct4') {
+            document.getElementById("acctValue").innerText = acct4 ? acct4 : "Not Linked";
+          }
+      }
+                else if (receivedMessage.msg_type === 'balance') {
+          if (receivedMessage.error) {
+                  console.error('Balance request error:', receivedMessage.error);
+                  document.getElementById("balance").innerText = "Balance: ";
+                  if (selectedAccount === 'acct1') {
+                    if (acct1) {
+                                document.getElementById("acctValue").innerText = acct1 + cur1;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Real Account - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct2') {
+                    if (acct2) {
+                                document.getElementById("acctValue").innerText = acct2 + cur2;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Demo Account - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct3') {
+                    if (acct3) {
+                                document.getElementById("acctValue").innerText = acct3 + cur3;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Wallet Real - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct4') {
+                    if (acct4) {
+                                document.getElementById("acctValue").innerText = acct4 + cur4;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Wallet Demo - Not Linked";
+                    }
+                  }
+              } else {
+                        const balanceValue = parseFloat(receivedMessage.balance.balance);
+                        let currency = cur1;
+                        if (selectedAccount === 'acct1') {
+                            currency = cur1;
+                        } else if (selectedAccount === 'acct2') {
+                            currency = cur2;
+                        } else if (selectedAccount === 'acct3') {
+                            currency = cur3;
+                        } else if (selectedAccount === 'acct4') {
+                            currency = cur4;
+                        }
+                        
+                        // Update navigation balance
+                        animateBalanceChange(document.getElementById("navBalance"), balanceValue, currency, "$");
+                        
+                        // Update card balance  
+                        animateBalanceChange(document.getElementById("cardBalance"), balanceValue, currency, "$");
+                        
+                        // Update time and date
+                        updateTimeAndDate();
+                        
+                        // Update account names
+                        let accountName = '';
+                        let accountDisplayName = 'Elite Trading';
+                        if (selectedAccount === 'acct1') {
+                            accountName = acct1;
+                            accountDisplayName = 'Real Account';
+                        } else if (selectedAccount === 'acct2') {
+                            accountName = acct2;
+                            accountDisplayName = 'Demo Account';
+                        } else if (selectedAccount === 'acct3') {
+                            accountName = acct3;
+                            accountDisplayName = 'Wallet Real Account';
+                        } else if (selectedAccount === 'acct4') {
+                            accountName = acct4;
+                            accountDisplayName = 'Wallet Demo Account';
+                        }
+                        
+                        // Update header account name
+                        if (document.getElementById("navAccountName")) {
+                            document.getElementById("navAccountName").innerText = accountDisplayName;
+                        }
+                        
+                        // Update old elements for compatibility
+                  if (selectedAccount === 'acct1') {
+                            document.getElementById("acctValue").innerText = acct1;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur1;
+                    } else if (selectedAccount === 'acct2') {
+                            document.getElementById("acctValue").innerText = acct2;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur2;
+                    }
+                        
+                  updateWebSocketStatusIndicator(true);
+                  updateAuthStatusIndicator(true);      
+              }
+      }
+      else {
+          console.log('received message: ', receivedMessage);
+                } 
+            });
+
+      websocket.addEventListener('close', (event) => {
+      console.log('websocket connection closed: ', event);
+      updateAuthStatusIndicator(false);
+      updateWebSocketStatusIndicator(false);
+      if (!isConnectionClosed) {
+          handleAccountSelection(acct1, acct2, token1, token2);
+        } else {
+                    isConnectionClosed = false;
+        }
+      });
+
+      websocket.addEventListener('error', (event) => {
+      console.log('an error happened in our websocket connection', event);
+      });
+        }
+
+        // Enhanced balance update with animation
+        function animateBalanceChange(element, newValue, currency, prefix = "$") {
+            if (!element) return;
+            
+            let currentText = element.innerText;
+            let currentValue = 0;
+            if (currentText) {
+                let match = currentText.match(/(\d+\.\d+)/);
+                if (match) {
+                    currentValue = parseFloat(match[0]);
+                }
+            }
+
+            const duration = 2000;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentAmount = currentValue + (newValue - currentValue) * progress;
+                element.innerText = prefix + currentAmount.toFixed(2) + " " + currency;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    element.innerText = prefix + newValue.toFixed(2) + " " + currency;
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Update time and date
+        function updateTimeAndDate() {
+            const currentDateTime = new Date();
+            const currentHours = currentDateTime.getHours();
+            const currentMinutes = currentDateTime.getMinutes();
+            const formattedTime = `${currentHours % 12 || 12}:${currentMinutes < 10 ? '0' + currentMinutes : currentMinutes} ${currentHours >= 12 ? 'PM' : 'AM'}`;
+            const formattedDate = `${currentDateTime.getMonth() + 1}/${currentDateTime.getDate()}/${currentDateTime.getFullYear()}`;
+
+            // Update card time/date
+            if (document.getElementById("cardTime")) {
+                document.getElementById("cardTime").innerText = formattedTime;
+            }
+            if (document.getElementById("cardDate")) {
+                document.getElementById("cardDate").innerText = formattedDate;
+            }
+        }
+
+        // Update time every minute
+        setInterval(updateTimeAndDate, 60000);
+        updateTimeAndDate();
+
+    ///////MENU////////////////
+    let menu = document.querySelector('#menu-icon');
+    let sidenavbar = document.querySelector('.side-navbar');
+        let mainContent = document.querySelector('.main-content');
+
+    menu.onclick = () => {
+        sidenavbar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+    }
+
+    //BUTTON
+    function redirectToOAuth() {
+            var appId = window.location.hostname === "elitetraderv3.web.app" ? "80608" : "82501";
+
+        var redirectUrl = encodeURIComponent("https://[https://elitetestversion3.web.app/]/extract_token.html");
+        var oauthUrl = "https://oauth.deriv.com/oauth2/authorize?app_id=" + appId + "&redirect_uri=" + redirectUrl;
+        window.location.href = oauthUrl;
+    }
+
+    //SIDENAV
+    function sidnavtoggle(){
+      sidenavbar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const moreButton = document.querySelector('.mobile-nav-more');
+        const dropdown = document.getElementById('mobileMoreDropdown');
+        
+        if (moreButton && dropdown && !moreButton.contains(event.target)) {
+            closeMobileMore();
+        }
+    });
+
+    // Loading Screen
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const body = document.body;
+            
+            loadingScreen.classList.add('fade-out');
+            body.classList.add('loaded');
+            
+            setTimeout(function() {
+                loadingScreen.style.display = 'none';
+            }, 500);
+        }, 2500);
+    });
+  </script>
+ </body>
+</html>

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <!-- Enhanced Viewport for Full-Screen PWA -->
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <title>
+   My Hifex Trader - Login
+  </title>
+  <!-- Enhanced PWA Meta Tags for Full-Screen Support -->
+  <meta content="#22c55e" name="theme-color"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
+  <meta content="Hifex Trader" name="apple-mobile-web-app-title"/>
+  <meta content="yes" name="apple-touch-fullscreen"/>
+  <meta content="yes" name="mobile-web-app-capable"/>
+  <meta content="#22c55e" name="msapplication-TileColor"/>
+  <meta content="no" name="msapplication-tap-highlight"/>
+  <meta content="telephone=no" name="format-detection"/>
+  <meta content="none" name="msapplication-config"/>
+  <!-- PWA Manifest -->
+  <link href="/manifest.json" rel="manifest"/>
+  <!-- PWA Icons -->
+  <link href="/icons/icon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+  <link href="/icons/icon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
+  <link href="/icons/icon-192x192.png" rel="apple-touch-icon"/>
+  <!-- Theme CSS -->
+  <link href="css\theme.css" rel="stylesheet"/>
+  <link href="css\boxicons.min.css" rel="stylesheet"/>
+  <!-- Import Firebase SDKs -->
+  <script type="module">
+   // Import the functions you need from the SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+  apiKey: "AIzaSyDrkPtwdvEk0u4poyZDq1tgtCuxyfP7zgM",
+  authDomain: "hifextrader.firebaseapp.com",
+  projectId: "hifextrader",
+  storageBucket: "hifextrader.firebasestorage.app",
+  messagingSenderId: "239115219191",
+  appId: "1:239115219191:web:04c8407c8c80a0a20b23f2"
+};
+    
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+    
+        // Function to create or update user in Firestore
+        async function handleUserInFirestore(user, isNewUser = false) {
+            try {
+                const userRef = doc(db, "users", user.uid);
+                const userDoc = await getDoc(userRef);
+    
+                if (!userDoc.exists()) {
+                    await setDoc(userRef, {
+                        email: user.email,
+                        displayName: user.displayName || null,
+                        photoURL: user.photoURL || null,
+                        status: "pending",
+                        joinDate: serverTimestamp(),
+                        lastLogin: serverTimestamp(),
+                        authProvider: isNewUser ? "email" : "google"
+                    });
+                    window.location.href = "index.html";
+                    return true;
+                }
+    
+                const userData = userDoc.data();
+                if (userData.status === 'pending') {
+                    window.location.href = "index.html";
+                    return true;
+                }
+    
+                if (userData.status === 'blocked') {
+                    alert("Your account has been blocked. Please contact admin.");
+                    await auth.signOut();
+                    return false;
+                }
+    
+                await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true });
+                return true;
+            } catch (error) {
+                console.error("Error handling user in Firestore:", error);
+                alert("Error processing your account. Please try again.");
+                return false;
+            }
+        }
+    
+        // Make auth functions available globally
+        window.loginWithGoogle = async function() {
+            try {
+                const result = await signInWithPopup(auth, provider);
+                if (await handleUserInFirestore(result.user)) {
+                        window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error("Google login error:", error);
+                alert('Error: ' + error.message);
+            }
+        };
+    
+        window.loginWithEmail = async function() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            try {
+                const result = await signInWithEmailAndPassword(auth, email, password);
+                if (await handleUserInFirestore(result.user)) {
+                        window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error("Email login error:", error);
+                alert('Error: ' + error.message);
+            }
+        };
+    
+        window.signupWithEmail = async function() {
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+    
+            if (password !== confirmPassword) {
+                alert("Passwords don't match!");
+                return;
+            }
+    
+            try {
+                const result = await createUserWithEmailAndPassword(auth, email, password);
+                await handleUserInFirestore(result.user, true);
+            } catch (error) {
+                console.error("Signup error:", error);
+                alert('Error: ' + error.message);
+            }
+        };
+  </script>
+  <style>
+   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+        :root {
+            --background-color: var(--dark-navy);
+            --form-background: var(--glass-bg);
+            --primary-text: var(--light-color);
+            --secondary-text: var(--text-muted);
+            --input-background: var(--slate);
+            --input-border: var(--glass-border);
+            --accent-blue: var(--primary-green);
+            --accent-glow: var(--accent-glow);
+            --info-panel-bg: linear-gradient(160deg, var(--glass-green), var(--dark-navy) 70%);
+}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--primary-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-wrapper {
+            width: 95%; max-width: 1300px;
+            height: 90vh; max-height: 820px;
+            display: flex; position: relative;
+            border: 1px solid var(--input-border);
+            border-radius: 24px; box-shadow: 0 0 100px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            visibility: hidden; /* Hidden by default, made visible by script */
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .login-wrapper.visible {
+            visibility: visible;
+            opacity: 1;
+            animation: popIn 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        #particles-js { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 0; background-color: var(--form-background); }
+        #cursor-glow {
+            position: absolute; width: 1000px; height: 1000px;
+            border-radius: 50%; background: radial-gradient(circle, var(--accent-glow) 0%, transparent 40%);
+            pointer-events: none; transition: transform 0.1s ease-out;
+            z-index: 2; will-change: transform; opacity: 0;
+        }
+
+        .info-panel {
+            flex: 1.1; padding: 3.5vw; background: var(--info-panel-bg);
+            display: flex; flex-direction: column; justify-content: center;
+            color: white; position: relative; z-index: 1;
+        }
+
+        .info-content { position: relative; z-index: 1; }
+        .logo {
+            display: flex; align-items: center; gap: 16px;
+            font-size: clamp(1.25rem, 2vw, 1.5rem);
+            font-weight: 700; margin-bottom: 5vh; color: var(--accent-blue);
+        }
+        .logo i { font-size: clamp(1.75rem, 3vw, 2rem); }
+        .info-panel h1 {
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 800; margin-bottom: 2vh; line-height: 1.25;
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+        .info-panel p {
+            font-size: clamp(0.9rem, 1.1vw, 1rem);
+            color: var(--secondary-text); max-width: 400px; margin-bottom: 5vh;
+        }
+        .steps { list-style: none; }
+        .step {
+            background-color: rgba(255,255,255,0.05); border: 1px solid var(--input-border);
+            border-radius: 12px; padding: 16px 20px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 20px;
+            transition: all 0.3s ease; color: var(--secondary-text); font-weight: 600;
+        }
+        .step.active {
+            color: var(--primary-text); border-color: var(--accent-blue);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .step .number {
+            border: 2px solid var(--secondary-text); border-radius: 50%;
+            width: 30px; height: 30px; flex-shrink: 0;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 0.9rem; font-weight: 700; transition: all 0.3s ease;
+        }
+        .step.active .number { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+        .form-panel {
+            flex: 1; padding: 3.5vw; z-index: 1;
+            display: flex; flex-direction: column; justify-content: center;
+            background-color: transparent;
+        }
+        
+        .form-content-wrapper { overflow-y: auto; padding-right: 15px; margin-right: -15px; }
+        .form-section { display: none; }
+        .form-section.active { display: block; animation: formFadeIn 0.6s ease-out; }
+        @keyframes formFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-panel h2 { font-size: clamp(1.5rem, 2.2vw, 1.8rem); font-weight: 700; margin-bottom: 8px; }
+        .form-panel .subtitle { font-size: clamp(0.9rem, 1vw, 0.95rem); color: var(--secondary-text); margin-bottom: 3vh; }
+        
+        .social-logins { display: flex; gap: 16px; margin-bottom: 2.5vh; }
+        .social-btn {
+            flex: 1; padding: 12px; border-radius: 8px; background-color: var(--input-background);
+            color: var(--primary-text); border: 1px solid var(--input-border); display: flex;
+            align-items: center; justify-content: center; gap: 12px; font-size: 0.9rem;
+            font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+        }
+        .social-btn:hover { background-color: #2a2a38; border-color: var(--accent-blue); }
+        .social-btn i { font-size: 20px; }
+
+        .divider { display: flex; align-items: center; text-align: center; color: var(--secondary-text); margin-bottom: 2.5vh; font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid var(--input-border); }
+        .divider:not(:empty)::before { margin-right: 1em; }
+        .divider:not(:empty)::after { margin-left: 1em; }
+
+        .form-group { margin-bottom: 2vh; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; color: var(--secondary-text); }
+        .form-input {
+            width: 100%; padding: 12px 14px; background: var(--input-background);
+            border: 1px solid var(--input-border); border-radius: 8px;
+            color: var(--primary-text); font-size: 1rem; outline: none; transition: all 0.3s ease;
+        }
+        .form-input:focus { border-color: var(--accent-blue); box-shadow: 0 0 15px var(--accent-glow); }
+        .form-input::placeholder { color: #666; }
+
+        .btn-primary {
+            width: 100%; padding: 14px; background: var(--accent-blue);
+            color: var(--primary-text); border: none; border-radius: 8px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; margin-top: 1vh;
+            box-shadow: 0 5px 20px var(--accent-glow);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px var(--accent-glow); }
+
+        .form-toggle { text-align: center; margin-top: 2.5vh; font-size: 0.9rem; }
+        .toggle-link { color: var(--accent-blue); font-weight: 600; cursor: pointer; text-decoration: none; }
+        .toggle-link:hover { text-decoration: underline; }
+        
+        @media (max-width: 1024px) {
+            body { align-items: flex-start; padding: 0; }
+            .login-wrapper { flex-direction: column; height: auto; min-height: 100vh; width: 100%; border-radius: 0; }
+            
+            .info-panel {
+                flex: 0 0 auto; /* Make header compact */
+                min-height: auto;
+                text-align: center;
+            justify-content: center;
+                padding: 1.5rem; /* Reduced padding */
+            }
+            .info-content { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+            .info-panel h1, .info-panel p, .steps { display: none; } /* Hide extra info on mobile */
+            .logo { margin-bottom: 0; }
+
+            .form-panel {
+                flex: 1;
+                padding: 6vh 6vw; /* Reduced padding */
+                justify-content: flex-start;
+            }
+            .form-content-wrapper { overflow-y: visible; padding-right: 0; margin-right: 0; }
+            
+            /* Compact form elements */
+            .form-panel h2 { font-size: 1.75rem; margin-bottom: 8px; }
+            .form-panel .subtitle { font-size: 0.9rem; margin-bottom: 3vh; }
+            .social-logins { margin-bottom: 2vh; }
+            .social-btn { padding: 12px; font-size: 0.9rem; }
+            .divider { margin-bottom: 2vh; }
+            .form-group { margin-bottom: 2vh; }
+            .form-group label { font-size: 0.8rem; }
+            .form-input { padding: 12px; font-size: 0.95rem; }
+            .btn-primary { padding: 14px; font-size: 0.95rem; }
+            .form-toggle { margin-top: 2vh; font-size: 0.9rem; }
+        }
+
+        @media (max-width: 480px) {
+            .social-logins { flex-direction: column; }
+        }
+
+        @media (min-width: 1025px) {
+            #signupForm h2,
+            #signupForm .subtitle {
+                display: none;
+            }
+        }
+
+        /* ===== PWA PROMPT STYLING ===== */
+        .pwa-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            z-index: 10000;
+            text-align: center;
+            max-width: 90vw;
+            width: 400px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: promptSlideUp 0.3s ease-out;
+        }
+
+        @keyframes promptSlideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .pwa-prompt h3 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .pwa-prompt p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+            line-height: 1.5;
+            color: #e0e0e0;
+        }
+
+        .pwa-prompt button {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            margin: 0 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            min-width: 100px;
+        }
+
+        .pwa-prompt button:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        .pwa-prompt button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+
+        .pwa-prompt button.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Mobile PWA Prompt Adjustments */
+        @media (max-width: 480px) {
+            .pwa-prompt {
+                width: 90vw;
+                padding: 25px 20px;
+                bottom: 10px;
+            }
+            
+            .pwa-prompt h3 {
+                font-size: 1.3em;
+                margin-bottom: 12px;
+            }
+            
+            .pwa-prompt p {
+                font-size: 14px;
+                margin-bottom: 18px;
+            }
+            
+            .pwa-prompt button {
+                display: block;
+                width: 100%;
+                margin: 8px 0;
+                padding: 14px;
+                font-size: 14px;
+            }
+            
+            /* For 3-button layout, make them smaller */
+            .pwa-prompt button:nth-of-type(3) {
+                padding: 12px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .pwa-prompt {
+                width: 95vw;
+                padding: 20px 15px;
+                bottom: 5px;
+            }
+            
+            .pwa-prompt button {
+                padding: 12px;
+                font-size: 13px;
+                margin: 6px 0;
+            }
+        }
+        /* ===== END PWA PROMPT STYLING ===== */
+
+        /* Loader Styles */
+        #loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background-color: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.75s ease, visibility 0.75s ease;
+        }
+
+        #loader-particles-js { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 0; background-color: var(--background-color); }
+        #loader-wrapper.hidden { opacity: 0; visibility: hidden; }
+        .loader-content { text-align: center; position: relative; z-index: 1; }
+        .loader-text {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 800; color: var(--accent-blue);
+            animation: text-pulse 2s ease-in-out infinite;
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+        .loader-bar {
+            width: 250px; max-width: 80vw;
+            height: 4px; background-color: var(--input-border);
+            border-radius: 2px; margin: 25px auto 0 auto;
+            position: relative; overflow: hidden;
+        }
+        .loader-bar::after {
+            content: ''; position: absolute;
+            top: 0; left: 0; height: 100%; width: 0;
+            background-color: var(--accent-blue); border-radius: 2px;
+            animation: loading-bar 2.5s ease-out forwards;
+        }
+        @keyframes text-pulse {
+            0% { text-shadow: 0 0 10px var(--accent-glow); letter-spacing: 2px; opacity: 0.8; }
+            50% { text-shadow: 0 0 25px var(--accent-glow); letter-spacing: 4px; opacity: 1; }
+            100% { text-shadow: 0 0 10px var(--accent-glow); letter-spacing: 2px; opacity: 0.8; }
+        }
+        @keyframes loading-bar { from { width: 0%; } to { width: 100%; } }
+  </style>
+ </head>
+ <body>
+  <div id="loader-wrapper">
+   <div id="loader-particles-js">
+   </div>
+   <div class="loader-content">
+    <div class="loader-text">
+     Hifex Trader
+    </div>
+    <div class="loader-bar">
+    </div>
+   </div>
+  </div>
+  <div class="login-wrapper">
+   <div id="particles-js">
+   </div>
+   <div id="cursor-glow">
+   </div>
+   <div class="info-panel">
+    <div class="info-content">
+     <div class="logo">
+      <i class="bx bxs-rocket">
+      </i>
+      <span>
+       Hifex Trader
+      </span>
+     </div>
+     <h1>
+      Advanced Trading Platform
+     </h1>
+     <p>
+      Unlock your trading potential with our suite of powerful, high-speed tools and analytics.
+     </p>
+     <ul class="steps">
+      <li class="step">
+       <span class="number">
+        1
+       </span>
+       Sign Up
+      </li>
+      <li class="step active">
+       <span class="number">
+        2
+       </span>
+       Link Account
+      </li>
+      <li class="step">
+       <span class="number">
+        3
+       </span>
+       Trade
+      </li>
+     </ul>
+    </div>
+   </div>
+   <div class="form-panel">
+    <div class="form-content-wrapper">
+     <div class="form-section" id="signupForm">
+      <h2>
+       Create Your Account
+      </h2>
+      <p class="subtitle">
+       Join the next generation of traders.
+      </p>
+      <div class="social-logins">
+       <button class="social-btn" onclick="loginWithGoogle()">
+        <i class="bx bxl-google">
+        </i>
+        Continue with Google
+       </button>
+      </div>
+      <div class="divider">
+       Or
+      </div>
+      <div class="form-group">
+       <label for="signupEmail">
+        Email
+       </label>
+       <input class="form-input" id="signupEmail" placeholder="you@example.com" required="" type="email"/>
+      </div>
+      <div class="form-group">
+       <label for="signupPassword">
+        Password
+       </label>
+       <input class="form-input" id="signupPassword" placeholder="Create a strong password" required="" type="password"/>
+      </div>
+      <div class="form-group">
+       <label for="confirmPassword">
+        Confirm Password
+       </label>
+       <input class="form-input" id="confirmPassword" placeholder="Confirm your password" required="" type="password"/>
+      </div>
+      <button class="btn-primary" onclick="signupWithEmail()">
+       Sign Up
+      </button>
+      <div class="form-toggle">
+       Already have an account?
+       <a class="toggle-link" onclick="toggleForm('login')">
+        Log in
+       </a>
+      </div>
+     </div>
+     <div class="form-section" id="loginForm">
+      <h2>
+       Welcome Back, Trader
+      </h2>
+      <p class="subtitle">
+       Sign in to access your dashboard.
+      </p>
+      <div class="social-logins">
+       <button class="social-btn" onclick="loginWithGoogle()">
+        <i class="bx bxl-google">
+        </i>
+        Continue with Google
+       </button>
+      </div>
+      <div class="divider">
+       Or
+      </div>
+      <div class="form-group">
+       <label for="loginEmail">
+        Email
+       </label>
+       <input class="form-input" id="loginEmail" placeholder="you@example.com" required="" type="email"/>
+      </div>
+      <div class="form-group">
+       <label for="loginPassword">
+        Password
+       </label>
+       <input class="form-input" id="loginPassword" placeholder="Enter your password" required="" type="password"/>
+      </div>
+      <button class="btn-primary" onclick="loginWithEmail()">
+       Login
+      </button>
+      <div class="form-toggle">
+       Don't have an account?
+       <a class="toggle-link" onclick="toggleForm('signup')">
+        Sign up
+       </a>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script src="js\particles.min.js">
+  </script>
+  <script>
+   const particleConfig = {
+          "particles": {
+            "number": { "value": 50, "density": { "enable": true, "value_area": 800 } },
+            "color": { "value": "#22c55e" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.4, "random": true, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } },
+            "size": { "value": 2, "random": true, "anim": { "enable": false } },
+            "line_linked": { "enable": true, "distance": 150, "color": "#22c55e", "opacity": 0.2, "width": 1 },
+            "move": { "enable": true, "speed": 1.5, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false }
+          },
+          "interactivity": { "detect_on": "window", "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": false } },
+          "modes": {"grab":{"distance":140,"line_linked":{"opacity":0.5}}}
+          }, "retina_detect": true
+        };
+
+        particlesJS('particles-js', particleConfig);
+        particlesJS('loader-particles-js', particleConfig);
+
+        const wrapper = document.querySelector('.login-wrapper');
+        const glow = document.getElementById('cursor-glow');
+        if (wrapper && glow) {
+          wrapper.addEventListener('pointerenter', () => { glow.style.opacity = 1; });
+          wrapper.addEventListener('pointerleave', () => { glow.style.opacity = 0; });
+          wrapper.addEventListener('pointermove', (e) => {
+              const rect = wrapper.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              glow.style.transform = `translate(${x - 500}px, ${y - 500}px)`;
+          });
+        }
+        
+        function toggleForm(form) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const steps = document.querySelectorAll('.step');
+            
+            if (form === 'login') {
+                signupForm.classList.remove('active');
+                loginForm.classList.add('active');
+                steps[0].classList.remove('active');
+                steps[1].classList.add('active');
+            } else {
+                loginForm.classList.remove('active');
+                signupForm.classList.add('active');
+                steps[0].classList.add('active');
+                steps[1].classList.remove('active');
+}
+        }
+        
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader-wrapper');
+            const loginWrapper = document.querySelector('.login-wrapper');
+            if(loader) {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                    loginWrapper.classList.add('visible');
+                }, 2500);
+            } else {
+                // Fallback if loader isn't present
+                if (loginWrapper) loginWrapper.classList.add('visible');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleForm('login');
+            
+            // ===== FULL-SCREEN & PWA ENHANCEMENT FOR LOGIN =====
+            
+            // PWA Install Variables
+            let deferredPrompt;
+            
+            // Listen for install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                console.log('Install prompt available');
+            });
+            
+            // Hide address bar and enable full-screen
+            function hideAddressBar() {
+                setTimeout(() => {
+                    if (window.pageYOffset === 0) {
+                        window.scrollTo(0, 1);
+                    }
+                }, 100);
+                
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => {
+                        window.scrollTo(0, 1);
+                    }, 500);
+                });
+            }
+            
+            // PWA Detection and Smart Prompts
+            function checkIfInstalled() {
+                // Check if running in standalone mode (PWA)
+                if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                    return true;
+                }
+                // Check for iOS standalone mode
+                if (window.navigator.standalone === true) {
+                    return true;
+                }
+                // Check if user has previously installed (fallback)
+                if (localStorage.getItem('pwa-installed') === 'true') {
+                    return true;
+                }
+                return false;
+            }
+            
+            function isRunningAsPWA() {
+                // More comprehensive PWA detection
+                return (
+                    // Standalone mode detection
+                    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                    // iOS standalone mode
+                    (window.navigator.standalone === true) ||
+                    // Check for PWA-specific features
+                    (window.location.search.includes('source=pwa')) ||
+                    // Check if launched from home screen
+                    (document.referrer.includes('android-app://')) ||
+                    // Check for PWA-specific headers (if available)
+                    (window.navigator.userAgent.includes('Mobile') && !window.navigator.userAgent.includes('Safari'))
+                );
+            }
+            
+            function showSmartPrompt() {
+                // Don't show any prompt if running as PWA
+                if (isRunningAsPWA()) {
+                    console.log('Running as PWA - no install prompt needed');
+                    return;
+                }
+                
+                const isAppInstalled = checkIfInstalled();
+                
+                if (isAppInstalled) {
+                    showInstalledAppPrompt();
+                } else {
+                    showInstallPrompt();
+                }
+            }
+            
+            function showInstallPrompt() {
+                const promptDiv = document.createElement('div');
+                promptDiv.className = 'pwa-prompt';
+                promptDiv.innerHTML = `
+                    <h3>ð± Install Hifex Trader</h3>
+                    <button onclick="dismissPrompt()" class="secondary">Not Now</button>
+                    <button onclick="installApp()">Get App</button>
+                `;
+                
+                document.body.appendChild(promptDiv);
+                
+                setTimeout(() => {
+                    if (document.body.contains(promptDiv)) {
+                        promptDiv.remove();
+                    }
+                }, 15000);
+            }
+            
+            function showInstalledAppPrompt() {
+                const promptDiv = document.createElement('div');
+                promptDiv.className = 'pwa-prompt';
+                promptDiv.innerHTML = `
+                    <h3>ð± Hifex Trader is installed!</h3>
+                    <p>Open the app for a better experience</p>
+                    <button onclick="dismissPrompt()" class="secondary">Not Now</button>
+                    <button onclick="installApp()">Get App</button>
+                    <button onclick="openApp()">Open App</button>
+                `;
+                
+                document.body.appendChild(promptDiv);
+            }
+            
+            // Install app function
+            window.installApp = function() {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            console.log('User accepted the install prompt');
+                            localStorage.setItem('pwa-installed', 'true');
+                            showInstallSuccess();
+                        } else {
+                            console.log('User dismissed the install prompt');
+                        }
+                        deferredPrompt = null;
+                        dismissPrompt();
+                    });
+                } else {
+                    // Show manual install instructions or go to main app
+                    showManualInstallInstructions();
+                }
+            };
+            
+            // Show installation success
+            function showInstallSuccess() {
+                const successDiv = document.createElement('div');
+                successDiv.className = 'pwa-prompt';
+                successDiv.innerHTML = `
+                    <h3>â Hifex Trader installed successfully!</h3>
+                    <p>You can now access the app from your home screen</p>
+                    <button onclick="dismissPrompt()">Got it!</button>
+                `;
+                
+                document.body.appendChild(successDiv);
+                
+                setTimeout(() => {
+                    dismissPrompt();
+                }, 5000);
+            }
+            
+            // Show manual install instructions
+            function showManualInstallInstructions() {
+                dismissPrompt();
+                
+                const modal = document.createElement('div');
+                modal.className = 'pwa-prompt';
+                modal.innerHTML = `
+                    <h3>ð± Install Hifex Trader</h3>
+                    <div style="text-align: left; margin: 20px 0; font-size: 14px;">
+                        <strong>Chrome/Edge:</strong> Look for the install icon in the address bar<br><br>
+                        <strong>Safari:</strong> Tap Share â Add to Home Screen<br><br>
+                        <strong>Firefox:</strong> Add to Home Screen from menu
+                    </div>
+                    <button onclick="dismissPrompt()" class="secondary">Got it!</button>
+                    <button onclick="window.location.href='/'">Go to App</button>
+                `;
+                
+                document.body.appendChild(modal);
+            }
+            
+            window.dismissPrompt = function() {
+                const prompt = document.querySelector('.pwa-prompt');
+                if (prompt) {
+                    prompt.remove();
+                }
+            };
+            
+            window.openApp = function() {
+                const currentUrl = window.location.href.replace('/login.html', '/');
+                // Add source=pwa parameter to indicate PWA launch
+                const separator = currentUrl.includes('?') ? '&' : '?';
+                window.location.href = currentUrl + separator + 'source=pwa';
+                dismissPrompt();
+            };
+            
+            // Initialize full-screen functionality
+            hideAddressBar();
+            
+            // Show smart prompt after 3 seconds, but only if not running as PWA
+            setTimeout(() => {
+                if (!isRunningAsPWA()) {
+                    showSmartPrompt();
+                }
+            }, 3000);
+            
+            // ===== END FULL-SCREEN & PWA ENHANCEMENT =====
+        });
+  </script>
+ </body>
+</html>

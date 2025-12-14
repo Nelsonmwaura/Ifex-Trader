@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   THE Hifex Trader | Trading Tools
+  </title>
+  <link href="css\boxicons.min.css" rel="stylesheet"/>
+  <link href="css\header-nav.css" rel="stylesheet"/>
+  <link href="css\theme.css" rel="stylesheet"/>
+  <style>
+   /* Body and HTML styling to prevent scroll */
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Main content area styling */
+        .main-content {
+            margin-left: 80px;
+            width: calc(100% - 80px);
+            height: calc(100vh - 60px);
+            margin-top: 60px;
+            transition: all 0.3s ease;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-content.expanded {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+
+        /* Modern Trading Interface */
+        .trading-interface {
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .trading-interface::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--green-gradient);
+            opacity: 0.8;
+            border-radius: 20px 20px 0 0;
+        }
+
+        /* Trading Header */
+        .trading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+        }
+
+        .trading-title {
+            font-size: 20px;
+            font-weight: 800;
+            background: var(--green-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Calculator Styling */
+        .calculator-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 20px;
+            position: relative;
+        }
+
+        .instructions {
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            background: var(--surface-glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 16px;
+            color: var(--light-color);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .instructions::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--green-gradient);
+            opacity: 0.8;
+        }
+
+        .instructions h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            background: var(--green-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructions input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            color: var(--light-color);
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .instructions input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .instructions input::placeholder {
+            color: var(--light-green);
+        }
+
+        .instructions button {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0 8px 0;
+            background: var(--green-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        .instructions button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(34, 197, 94, 0.6);
+        }
+
+        #stakeOutput {
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--glass-green);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--light-color);
+            transition: all 0.3s ease;
+        }
+
+        #stakeOutput:hover {
+            background: var(--primary-green);
+            transform: scale(1.02);
+        }
+
+        /* Video Background */
+        .back-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        /* Mobile App Navigation */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 5px 0;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .mobile-nav-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 100%;
+            padding: 0 10px;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: none;
+            color: var(--light-color);
+            opacity: 0.7;
+            min-width: 45px;
+            text-decoration: none;
+        }
+
+        .mobile-nav-item.active {
+            background: var(--glass-green);
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+
+        .mobile-nav-item:hover {
+            opacity: 1;
+            background: var(--glass-green);
+            transform: translateY(-2px);
+        }
+
+        .mobile-nav-item i {
+            font-size: 18px;
+            margin-bottom: 1px;
+        }
+
+        .mobile-nav-item span {
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* More Dropdown */
+        .mobile-nav-more {
+            position: relative;
+        }
+
+        .mobile-more-dropdown {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 8px;
+            display: none;
+            min-width: 140px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+            margin-bottom: 10px;
+        }
+
+        .mobile-more-dropdown.show {
+            display: block;
+            animation: slideUpFade 0.3s ease-out;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mobile-more-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--light-color);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mobile-more-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .mobile-more-item:hover {
+            background: rgba(34, 197, 94, 0.2);
+            transform: translateX(2px);
+        }
+
+        .mobile-more-item i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .mobile-more-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 999;
+            display: none;
+        }
+
+        .mobile-more-overlay.show {
+            display: block;
+        }
+
+        /* Mobile Header Modifications */
+        .mobile-header-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--card-glass);
+            backdrop-filter: blur(30px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1001;
+            padding: 8px 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mobile-logo {
+            font-size: 16px;
+            font-weight: 800;
+            background: var(--green-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .mobile-account-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .mobile-account-name {
+            font-size: 10px;
+            color: var(--light-color);
+            opacity: 0.8;
+        }
+
+        .mobile-balance {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--light-color);
+        }
+
+        .mobile-header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mobile-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-status-dot.connected {
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+
+        .mobile-account-selector {
+            background: var(--glass-green);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 4px 8px;
+            color: var(--light-color);
+            font-size: 10px;
+            outline: none;
+        }
+
+        .mobile-login-btn {
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 4px 8px;
+            color: var(--light-color);
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            text-decoration: none;
+            opacity: 0.9;
+        }
+
+        .mobile-login-btn:hover {
+            background: var(--primary-green);
+            border-color: var(--accent-green);
+            transform: scale(1.05);
+            opacity: 1;
+        }
+
+        .mobile-login-btn i {
+            font-size: 10px;
+        }
+
+        /* TradingView Widget Containers */
+        .tradingview-container {
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        .tradingview-widget-container {
+            height: 46px;
+            width: 100%;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            /* Hide desktop navigation */
+            .main-nav {
+                display: none;
+            }
+            
+            .side-navbar {
+                display: none !important;
+            }
+
+            /* Show mobile navigation */
+            .mobile-nav {
+                display: block;
+            }
+
+            .mobile-header-overlay {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                height: calc(100vh - 110px);
+                margin-top: 50px;
+                margin-bottom: 70px;
+                padding: 8px;
+                padding-bottom: 65px;
+            }
+            
+            .main-content.expanded {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .trading-title {
+                font-size: 18px;
+            }
+            
+            .instructions {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .instructions h3 {
+                font-size: 20px;
+            }
+            
+            .instructions input {
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            .instructions button {
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            #stakeOutput {
+                font-size: 16px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                height: calc(100vh - 110px);
+                margin-bottom: 70px;
+                padding: 5px;
+                padding-bottom: 75px;
+            }
+
+            .trading-interface {
+                padding: 10px;
+                margin-bottom: 5px;
+            }
+
+            .mobile-logo {
+                font-size: 14px;
+            }
+
+            .mobile-account-name {
+                font-size: 9px;
+            }
+
+            .mobile-balance {
+                font-size: 11px;
+            }
+
+            .mobile-nav-item i {
+                font-size: 16px;
+            }
+
+            .mobile-nav-item span {
+                font-size: 8px;
+            }
+            
+            .trading-title {
+                font-size: 16px;
+            }
+
+            .instructions {
+                width: 90%;
+                padding: 15px;
+            }
+            
+            .instructions h3 {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+            
+            .instructions input {
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .instructions button {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .main-content {
+                height: calc(100vh - 110px);
+                margin-bottom: 70px;
+                padding: 4px;
+                padding-bottom: 85px;
+            }
+
+            .trading-interface {
+                padding: 8px;
+            }
+
+            .mobile-logo {
+                font-size: 12px;
+            }
+
+            .mobile-account-name {
+                font-size: 8px;
+            }
+
+            .mobile-balance {
+                font-size: 10px;
+            }
+
+            .mobile-nav {
+                height: 60px;
+            }
+
+            .mobile-nav-item {
+                padding: 3px;
+                min-width: 40px;
+            }
+
+            .mobile-nav-item i {
+                font-size: 14px;
+            }
+
+            .mobile-nav-item span {
+                font-size: 7px;
+            }
+        }
+  </style>
+ </head>
+ <body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+   <div class="loading-text">
+    Hifex Trader
+   </div>
+   <div class="progress-container">
+    <div class="progress-bar">
+    </div>
+   </div>
+  </div>
+  <!-- Animated Background -->
+  <div class="animated-bg">
+   <div class="flow-element flow-1">
+   </div>
+   <div class="flow-element flow-2">
+   </div>
+   <div class="flow-element flow-3">
+   </div>
+  </div>
+  <!-- Mobile Header Overlay -->
+  <div class="mobile-header-overlay">
+   <div class="mobile-header-left">
+    <div class="mobile-logo">
+     Hifex Trader
+    </div>
+    <div class="mobile-account-info">
+     <div class="mobile-account-name" id="mobileAccountName">
+      Real Account
+     </div>
+     <div class="mobile-balance" id="mobileBalance">
+      $0.00
+     </div>
+    </div>
+   </div>
+   <div class="mobile-header-right">
+    <a class="mobile-login-btn" href="linkoptions.html">
+     <i class="bx bx-log-in">
+     </i>
+     <span>
+      LOGIN
+     </span>
+    </a>
+    <div class="mobile-status-dot" id="mobileAuthStatus">
+    </div>
+    <div class="mobile-status-dot" id="mobileWebSocketStatus">
+    </div>
+    <select class="mobile-account-selector" id="mobileAccountSelect" onchange="handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4)">
+     <option selected="" value="acct1">
+      Real
+     </option>
+     <option value="acct2">
+      Demo
+     </option>
+     <option value="acct3">
+      Wallet Real
+     </option>
+     <option value="acct4">
+      Wallet Demo
+     </option>
+    </select>
+   </div>
+  </div>
+  <!-- Modern Navigation -->
+  <nav class="main-nav">
+   <div class="nav-container">
+    <div class="nav-left">
+     <div class="menu-icon" id="menu-icon">
+      <i class="bx bx-menu">
+      </i>
+     </div>
+     <div class="logo">
+      Hifex Trader
+     </div>
+    </div>
+    <div class="nav-center">
+     <div class="account-display">
+      <span class="account-label">
+       Account:
+      </span>
+      <span class="account-value" id="navAccountName">
+       Hifex Trader
+      </span>
+     </div>
+     <div class="balance-display">
+      <span class="balance-label">
+       Balance:
+      </span>
+      <span class="balance-value" id="navBalance">
+       $0.00
+      </span>
+     </div>
+    </div>
+    <div class="nav-actions">
+     <button class="login-btn" onclick="navigateTo('linkoptions.html')">
+      <i class="bx bx-log-in">
+      </i>
+      LOGIN
+     </button>
+     <select class="account-select" id="accountSelect" onchange="handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4)">
+      <option selected="" value="acct1">
+       Real Account
+      </option>
+      <option value="acct2">
+       Demo Account
+      </option>
+      <option value="acct3">
+       Wallet Real Account
+      </option>
+      <option value="acct4">
+       Wallet Demo Account
+      </option>
+     </select>
+     <div class="status-indicators">
+      <div class="status-item" title="Authentication Status">
+       <span class="status-label">
+        AUTH
+       </span>
+       <div class="status-dot" id="auth-status-indicator">
+       </div>
+      </div>
+      <div class="status-item" title="WebSocket Connection">
+       <span class="status-label">
+        LIVE
+       </span>
+       <div class="status-dot" id="websocket-status-indicator">
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </nav>
+  <!-- Side Navigation -->
+  <div class="side-navbar">
+   <ul>
+    <li data-tooltip="Home" onclick="navigateTo('index.html')">
+     <div class="initial">
+      <i class="bx bx-home-alt-2">
+      </i>
+     </div>
+     <div class="text">
+      Home
+     </div>
+    </li>
+    <li data-tooltip="Even/Odd Trader" onclick="navigateTo('3evenoddtrader.html')">
+     <div class="initial">
+      EO
+     </div>
+     <div class="text">
+      Even/Odd
+     </div>
+    </li>
+    <li data-tooltip="Over/Under Trader" onclick="navigateTo('4overundertrader.html')">
+     <div class="initial">
+      OU
+     </div>
+     <div class="text">
+      Over/Under
+     </div>
+    </li>
+    <li data-tooltip="Match/Differ Trader" onclick="navigateTo('5matchdiffertrader.html')">
+     <div class="initial">
+      MD
+     </div>
+     <div class="text">
+      Match/Differ
+     </div>
+    </li>
+    <li data-tooltip="Rise/Fall Trader" onclick="navigateTo('6risefalltrader.html')">
+     <div class="initial">
+      RF
+     </div>
+     <div class="text">
+      Rise/Fall
+     </div>
+    </li>
+    <li data-tooltip="Trading Tools" onclick="navigateTo('tools.html')">
+     <div class="initial">
+      T
+     </div>
+     <div class="text">
+      Tools
+     </div>
+    </li>
+    <li data-tooltip="CFD Trading" onclick="navigateTo('9newtraderprice.html')">
+     <div class="initial">
+      CFD
+     </div>
+     <div class="text">
+      CFD Trader
+     </div>
+    </li>
+    <li data-tooltip="Copy Trading" onclick="navigateTo('10copytrade.html')">
+     <div class="initial">
+      CT
+     </div>
+     <div class="text">
+      Copy Trade
+     </div>
+    </li>
+    <li data-tooltip="Connect Account" onclick="redirectToOAuth()">
+     <div class="initial">
+      C
+     </div>
+     <div class="text">
+      Connect
+     </div>
+    </li>
+   </ul>
+  </div>
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav">
+   <div class="mobile-nav-container">
+    <a class="mobile-nav-item" href="index.html">
+     <i class="bx bx-home-alt-2">
+     </i>
+     <span>
+      Home
+     </span>
+    </a>
+    <a class="mobile-nav-item" href="3evenoddtrader.html">
+     <i class="bx bx-target-lock">
+     </i>
+     <span>
+      E/O
+     </span>
+    </a>
+    <a class="mobile-nav-item" href="4overundertrader.html">
+     <i class="bx bx-bar-chart-alt-2">
+     </i>
+     <span>
+      O/U
+     </span>
+    </a>
+    <a class="mobile-nav-item" href="5matchdiffertrader.html">
+     <i class="bx bx-shuffle">
+     </i>
+     <span>
+      M/D
+     </span>
+    </a>
+    <a class="mobile-nav-item" href="6risefalltrader.html">
+     <i class="bx bx-trending-up">
+     </i>
+     <span>
+      R/F
+     </span>
+    </a>
+    <a class="mobile-nav-item" href="9newtraderprice.html">
+     <i class="bx bx-line-chart">
+     </i>
+     <span>
+      CFD
+     </span>
+    </a>
+    <div class="mobile-nav-item mobile-nav-more" onclick="toggleMobileMore()">
+     <i class="bx bx-dots-horizontal-rounded">
+     </i>
+     <span>
+      More
+     </span>
+     <div class="mobile-more-dropdown" id="mobileMoreDropdown">
+      <a class="mobile-more-item active" href="tools.html">
+       <i class="bx bx-wrench">
+       </i>
+       <span>
+        Tools
+       </span>
+      </a>
+      <a class="mobile-more-item" href="10copytrade.html">
+       <i class="bx bx-copy-alt">
+       </i>
+       <span>
+        Copy Trade
+       </span>
+      </a>
+      <a class="mobile-more-item" href="linkoptions.html">
+       <i class="bx bx-link-external">
+       </i>
+       <span>
+        Connect
+       </span>
+      </a>
+     </div>
+    </div>
+   </div>
+  </nav>
+  <!-- Mobile More Overlay -->
+  <div class="mobile-more-overlay" id="mobileMoreOverlay" onclick="closeMobileMore()">
+  </div>
+  <!-- Main Content Area -->
+  <div class="main-content">
+   <div class="trading-interface">
+    <div class="trading-header">
+     <h1 class="trading-title">
+      Trading Tools - Stake Calculator
+     </h1>
+    </div>
+    <!-- TradingView Widget Container -->
+    <div class="tradingview-container">
+     <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget">
+      </div>
+      <script async="" src="js\embed-widget-ticker-tape.js" type="text/javascript">
+       {
+                        "symbols": [
+                            {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"},
+                            {"proName": "FOREXCOM:NSXUSD", "title": "US 100"},
+                            {"proName": "FX_IDC:EURUSD", "title": "EUR to USD"},
+                            {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"},
+                            {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}
+                        ],
+                        "showSymbolLogo": true,
+                        "isTransparent": true,
+                        "displayMode": "adaptive",
+                        "colorTheme": "dark",
+                        "locale": "en"
+                    }
+      </script>
+     </div>
+    </div>
+    <div class="calculator-container">
+     <div class="instructions">
+      <h3>
+       Stake Calculator
+      </h3>
+      <div>
+       <input id="riskAmount" placeholder="Risk Amount" step="0.01" type="number"/>
+      </div>
+      <div>
+       <input id="maxLosses" oninput="validateMaxLosses(this)" placeholder="Max Losses" type="text"/>
+      </div>
+      <div>
+       <input id="martingale" placeholder="Martingale" step="0.1" type="number" value="2.2"/>
+      </div>
+      <button onclick="calculateStake()">
+       Calculate Stake
+      </button>
+      <div id="stakeOutput" onclick="copyStakeOutput()" title="Click to copy stake value">
+      </div>
+     </div>
+    </div>
+    <!-- Bottom TradingView Widget Container -->
+    <div class="tradingview-container">
+     <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget">
+      </div>
+      <script async="" src="js\embed-widget-ticker-tape.js" type="text/javascript">
+       {
+                        "symbols": [
+                            {"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"},
+                            {"proName": "FOREXCOM:NSXUSD", "title": "US 100"},
+                            {"proName": "FX_IDC:EURUSD", "title": "EUR to USD"},
+                            {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"},
+                            {"proName": "BITSTAMP:ETHUSD", "title": "Ethereum"}
+                        ],
+                        "showSymbolLogo": true,
+                        "isTransparent": true,
+                        "displayMode": "adaptive",
+                        "colorTheme": "dark",
+                        "locale": "en"
+                    }
+      </script>
+     </div>
+    </div>
+   </div>
+   <!-- Hidden elements for compatibility -->
+   <div style="display: none;">
+    <div id="acctValue">
+    </div>
+    <div id="balance">
+    </div>
+   </div>
+  </div>
+  <script src="js\crypto-js.min.js">
+  </script>
+  <script>
+   function validateMaxLosses(input) {
+    // Remove any non-numeric characters
+    input.value = input.value.replace(/[^0-9]/g, '');
+    }
+
+    function navigateTo(url) {
+    window.location.href = url;
+  }
+
+function calculateStake() {
+    // Get values from input fields
+    var maxLosses = parseFloat(document.getElementById('maxLosses').value);
+    var riskAmount = parseFloat(document.getElementById('riskAmount').value);
+    var martingale = parseFloat(document.getElementById('martingale').value);
+            
+            // Validate inputs
+            if (isNaN(maxLosses) || isNaN(riskAmount) || isNaN(martingale)) {
+                alert('Please fill in all fields with valid numbers');
+                return;
+            }
+            
+            if (maxLosses <= 0 || riskAmount <= 0 || martingale <= 1) {
+                alert('Please enter valid values (Max Losses > 0, Risk Amount > 0, Martingale > 1)');
+                return;
+            }
+    
+    // Calculate stake
+    var stake = riskAmount / ((1 - Math.pow(martingale, maxLosses)) / (1 - martingale));
+    
+    // Update stake output
+    var stakeOutput = document.getElementById('stakeOutput');
+            stakeOutput.innerText = "Stake: " + Math.floor(stake * 100) / 100 + " - Click to copy";
+            stakeOutput.setAttribute("data-stake", Math.floor(stake * 100) / 100);
+}
+
+function copyStakeOutput() {
+    var stakeOutput = document.getElementById('stakeOutput');
+    var stake = stakeOutput.getAttribute("data-stake");
+    if (stake) {
+        navigator.clipboard.writeText(stake)
+            .then(function() {
+                console.log('Stake copied to clipboard:', stake);
+                        stakeOutput.innerText = "Stake: " + stake + " - Copied!";
+                        setTimeout(() => {
+                            stakeOutput.innerText = "Stake: " + stake + " - Click to copy";
+                        }, 2000);
+            })
+            .catch(function(error) {
+                console.error('Failed to copy stake:', error);
+                alert('Failed to copy stake. Please try again.');
+            });
+    }
+}
+
+// Function to decrypt the encrypted message
+function decryptMessage(encryptedMessage) {
+    try {
+        const decryptedBytes = CryptoJS.AES.decrypt(encryptedMessage, 'your-secret-key');
+        const decryptedMessage = decryptedBytes.toString(CryptoJS.enc.Utf8);
+        return decryptedMessage;
+    } catch (error) {
+        console.error("Decryption error:", error);
+                return null;
+            }
+        }
+
+function manual() {
+            var url = "https://example.com";
+  window.open(url, "_blank");
+}
+
+        ////////////////////////////////////////////////////////
+    //////////////////////////TEMPLATE CODE/////////////////
+    ////////////////////////////////////////////////////////
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const token1 = sessionStorage.getItem("token1");
+    const token2 = sessionStorage.getItem("token2");
+        const token3 = sessionStorage.getItem("token3");
+        const token4 = sessionStorage.getItem("token4");
+    const acct1 = sessionStorage.getItem("acct1");
+    const acct2 = sessionStorage.getItem("acct2");
+        const acct3 = sessionStorage.getItem("acct3");
+        const acct4 = sessionStorage.getItem("acct4");
+    const cur1 = sessionStorage.getItem("cur1");
+    const cur2 = sessionStorage.getItem("cur2");
+        const cur3 = sessionStorage.getItem("cur3");
+        const cur4 = sessionStorage.getItem("cur4");
+
+        ////STATUS INDICATORS - Updated for modern design
+    function updateAuthStatusIndicator(isAuthenticated) {
+      const authStatusIndicator = document.getElementById('auth-status-indicator');
+      const mobileAuthStatus = document.getElementById('mobileAuthStatus');
+      
+      if (authStatusIndicator) {
+          authStatusIndicator.className = isAuthenticated ? 'status-dot connected' : 'status-dot';
+      }
+      if (mobileAuthStatus) {
+          mobileAuthStatus.className = isAuthenticated ? 'mobile-status-dot connected' : 'mobile-status-dot';
+      }
+    }
+
+    function updateWebSocketStatusIndicator(isOpen) {
+      const websocketStatusIndicator = document.getElementById('websocket-status-indicator');
+      const mobileWebSocketStatus = document.getElementById('mobileWebSocketStatus');
+      
+      if (websocketStatusIndicator) {
+          websocketStatusIndicator.className = isOpen ? 'status-dot connected' : 'status-dot';
+      }
+      if (mobileWebSocketStatus) {
+          mobileWebSocketStatus.className = isOpen ? 'mobile-status-dot connected' : 'mobile-status-dot';
+      }
+    }
+    
+    ////CONNECTION AND GET BALANCE////THERE ARE CHANGES IN CLOSE AND OPEN EVENT
+        const app_id = sessionStorage.getItem("app_id_session");
+        let websocket = null;
+    let isConnectionClosed = false;
+    let auth_token = '';
+
+    // Check if selectedAccount is stored in session storage
+    const storedAccount = sessionStorage.getItem("selectedAccount");
+
+    // If storedAccount exists, set selectedAccount to its value
+    const selectedAccount = storedAccount ? storedAccount : "acct1";
+
+    // Update the account selection dropdown with the stored value
+    const accountSelect = document.getElementById("accountSelect");
+    const mobileAccountSelect = document.getElementById("mobileAccountSelect");
+    
+    if (accountSelect) accountSelect.value = selectedAccount;
+    if (mobileAccountSelect) mobileAccountSelect.value = selectedAccount;
+
+    // Add debounced event listeners for account selection
+    let accountSelectionTimeout;
+    
+    if (accountSelect) {
+        accountSelect.addEventListener("change", function() {
+            const selectedAccount = accountSelect.value;
+            sessionStorage.setItem("selectedAccount", selectedAccount);
+            if (mobileAccountSelect) mobileAccountSelect.value = selectedAccount;
+            
+            // Clear existing timeout
+            clearTimeout(accountSelectionTimeout);
+            
+            // Debounce the account selection
+            accountSelectionTimeout = setTimeout(() => {
+                handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+            }, 300);
+        });
+    }
+    
+    if (mobileAccountSelect) {
+        mobileAccountSelect.addEventListener("change", function() {
+            const selectedAccount = mobileAccountSelect.value;
+            sessionStorage.setItem("selectedAccount", selectedAccount);
+            if (accountSelect) accountSelect.value = selectedAccount;
+            
+            // Clear existing timeout
+            clearTimeout(accountSelectionTimeout);
+            
+            // Debounce the account selection
+            accountSelectionTimeout = setTimeout(() => {
+                handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+            }, 300);
+        });
+    }
+
+    // Move initial account selection to after DOM load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial account selection with delay to prevent race conditions
+        setTimeout(() => {
+            handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+        }, 500);
+    });
+
+        //////////////////DO NOT REMOVE THIS SEMI COLON IT WILL MESS THE WHOLE CODE!!!!!!!!!!!!
+    // handleAccountSelection(acct1,acct2,token1,token2);////////DO NOT REMOVE THIS SEMI COLON IT WILL MESS THE WHOLE CODE!!!!!!!!!!!!
+
+    function handleAccountSelection(acct1,acct2,acct3,acct4,token1,token2,token3,token4) {
+      const accountSelect = document.getElementById('accountSelect');
+      const selectedAccount = accountSelect ? accountSelect.value : sessionStorage.getItem("selectedAccount") || "acct1";
+
+      // Validate token before connecting
+      let auth_token = '';
+      if (selectedAccount === 'acct1') {
+        auth_token = token1;
+      } else if (selectedAccount === 'acct2') {
+        auth_token = token2;
+      } else if (selectedAccount === 'acct3') {
+        auth_token = token3;
+      } else if (selectedAccount === 'acct4') {
+        auth_token = token4;
+      }
+
+      // Check if token is valid before proceeding
+      if (!auth_token) {
+        console.log('No valid token found for account:', selectedAccount);
+        updateAuthStatusIndicator(false);
+        updateWebSocketStatusIndicator(false);
+        return;
+      }
+
+      if (websocket) {
+        isConnectionClosed = true; // Set the flag to true to indicate intentional closure
+        websocket.close();
+        
+        // Add delay before opening new connection
+        setTimeout(() => {
+          openWebSocketConnection(auth_token, selectedAccount);
+        }, 1000);
+      } else {
+        openWebSocketConnection(auth_token, selectedAccount);
+      }
+    }
+
+    function openWebSocketConnection(auth_token, selectedAccount) {
+      websocket = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${app_id}`);
+      
+      websocket.addEventListener('open', (event) => {
+        console.log('Websocket connection established:', event);
+        console.log('Connecting with token for account:', selectedAccount);
+
+        const authPayload = JSON.stringify({
+          authorize: auth_token,
+        });
+
+        websocket.send(authPayload);
+      });
+      
+      websocket.addEventListener('message', (event) => {
+      const receivedMessage = JSON.parse(event.data);
+      if (receivedMessage.msg_type === 'authorize') {
+          console.log('Authorization successful:', receivedMessage);
+          const balanceRequest = JSON.stringify({
+                      balance: 1,
+                      account: 'current',
+                      subscribe: 1,
+                      passthrough: {},
+                      req_id: 1
+                  });
+          websocket.send(balanceRequest);
+          
+          // Update account display
+          let accountDisplayName = 'Elite Trading';
+          if (selectedAccount === 'acct1') {
+              accountDisplayName = 'Real Account';
+          } else if (selectedAccount === 'acct2') {
+              accountDisplayName = 'Demo Account';
+          } else if (selectedAccount === 'acct3') {
+              accountDisplayName = 'Wallet Real Account';
+          } else if (selectedAccount === 'acct4') {
+              accountDisplayName = 'Wallet Demo Account';
+          }
+          
+          if (document.getElementById("navAccountName")) {
+              document.getElementById("navAccountName").innerText = accountDisplayName;
+          }
+          if (document.getElementById("mobileAccountName")) {
+              document.getElementById("mobileAccountName").innerText = accountDisplayName;
+          }
+          
+          if (selectedAccount === 'acct1') {
+            document.getElementById("acctValue").innerText = acct1 ? acct1 : "Not Linked";
+          } else if (selectedAccount === 'acct2') {
+            document.getElementById("acctValue").innerText = acct2 ? acct2 : "Not Linked";
+          } else if (selectedAccount === 'acct3') {
+            document.getElementById("acctValue").innerText = acct3 ? acct3 : "Not Linked";
+          } else if (selectedAccount === 'acct4') {
+            document.getElementById("acctValue").innerText = acct4 ? acct4 : "Not Linked";
+          }
+      }
+      else if(receivedMessage.msg_type === 'balance'){
+          if (receivedMessage.error) {
+                  console.error('Balance request error:', receivedMessage.error);
+                        document.getElementById("balance").innerText = " Balance: ";
+                  if (selectedAccount === 'acct1') {
+                    if (acct1) {
+                      document.getElementById("acctValue").innerText = acct1 + cur1;
+                    } else {
+                                document.getElementById("acctValue").innerText = "Real Account - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct2') {
+                    if (acct2) {
+                      document.getElementById("acctValue").innerText = acct2 + cur2;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Demo Account - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct3') {
+                    if (acct3) {
+                      document.getElementById("acctValue").innerText = acct3 + cur3;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Wallet Real - Not Linked";
+                    }
+                  } else if (selectedAccount === 'acct4') {
+                    if (acct4) {
+                      document.getElementById("acctValue").innerText = acct4 + cur4;
+                    } else {
+                      document.getElementById("acctValue").innerText = "Wallet Demo - Not Linked";
+                    }
+                  }
+              } else {
+                        const balanceValue = parseFloat(receivedMessage.balance.balance);
+                        let currency = cur1;
+                        if (selectedAccount === 'acct1') {
+                            currency = cur1;
+                        } else if (selectedAccount === 'acct2') {
+                            currency = cur2;
+                        } else if (selectedAccount === 'acct3') {
+                            currency = cur3;
+                        } else if (selectedAccount === 'acct4') {
+                            currency = cur4;
+                        }
+                        
+                        // Update navigation balance
+                        animateBalanceChange(document.getElementById("navBalance"), balanceValue, currency, "$");
+                        
+                        // Update mobile balance
+                        if (document.getElementById("mobileBalance")) {
+                            document.getElementById("mobileBalance").innerText = "$" + balanceValue.toFixed(2) + " " + currency;
+                        }
+                        
+                        // Update account names
+                        let accountName = '';
+                        let accountDisplayName = 'Elite Trading';
+                        if (selectedAccount === 'acct1') {
+                            accountName = acct1;
+                            accountDisplayName = 'Real Account';
+                        } else if (selectedAccount === 'acct2') {
+                            accountName = acct2;
+                            accountDisplayName = 'Demo Account';
+                        } else if (selectedAccount === 'acct3') {
+                            accountName = acct3;
+                            accountDisplayName = 'Wallet Real Account';
+                        } else if (selectedAccount === 'acct4') {
+                            accountName = acct4;
+                            accountDisplayName = 'Wallet Demo Account';
+                        }
+                        
+                        // Update header account name
+                        if (document.getElementById("navAccountName")) {
+                            document.getElementById("navAccountName").innerText = accountDisplayName;
+                        }
+                        
+                        // Update mobile account name
+                        if (document.getElementById("mobileAccountName")) {
+                            document.getElementById("mobileAccountName").innerText = accountDisplayName;
+                        }
+                        
+                        // Update old elements for compatibility
+                  if (selectedAccount === 'acct1') {
+                            document.getElementById("acctValue").innerText = acct1;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur1;
+                    } else if (selectedAccount === 'acct2') {
+                            document.getElementById("acctValue").innerText = acct2;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur2;
+                    } else if (selectedAccount === 'acct3') {
+                            document.getElementById("acctValue").innerText = acct3;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur3;
+                    } else if (selectedAccount === 'acct4') {
+                            document.getElementById("acctValue").innerText = acct4;
+                            document.getElementById("balance").innerText = "Balance: " + receivedMessage.balance.balance + " " + cur4;
+                    }
+                        
+                  updateWebSocketStatusIndicator(true);
+                  updateAuthStatusIndicator(true);      
+              }
+      }
+      else {
+          console.log('received message: ', receivedMessage);
+                } 
+            });
+
+      websocket.addEventListener('close', (event) => {
+      console.log('websocket connection closed: ', event);
+      updateAuthStatusIndicator(false);
+      updateWebSocketStatusIndicator(false);
+      if (!isConnectionClosed) {
+          handleAccountSelection(acct1, acct2, acct3, acct4, token1, token2, token3, token4);
+        } else {
+                    isConnectionClosed = false;
+        }
+      });
+
+      websocket.addEventListener('error', (event) => {
+      console.log('an error happened in our websocket connection', event);
+      });
+        }
+
+        // Enhanced balance update with animation
+        function animateBalanceChange(element, newValue, currency, prefix = "$") {
+            if (!element) return;
+            
+            let currentText = element.innerText;
+            let currentValue = 0;
+            if (currentText) {
+                let match = currentText.match(/(\d+\.\d+)/);
+                if (match) {
+                    currentValue = parseFloat(match[0]);
+                }
+            }
+
+            const duration = 2000;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentAmount = currentValue + (newValue - currentValue) * progress;
+                element.innerText = prefix + currentAmount.toFixed(2) + " " + currency;
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    element.innerText = prefix + newValue.toFixed(2) + " " + currency;
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+    ///////MENU////////////////
+    let menu = document.querySelector('#menu-icon');
+    let sidenavbar = document.querySelector('.side-navbar');
+        let mainContent = document.querySelector('.main-content');
+
+    menu.onclick = () => {
+        sidenavbar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+    }
+
+    //BUTTON
+    function redirectToOAuth() {
+            var appId = window.location.hostname === "elitetraderv3.web.app" ? "80608" : "82501";
+
+            var redirectUrl = encodeURIComponent("https://elitetestversion3.web.app/extract_token.html");
+        var oauthUrl = "https://oauth.deriv.com/oauth2/authorize?app_id=" + appId + "&redirect_uri=" + redirectUrl;
+        window.location.href = oauthUrl;
+    }
+
+    //SIDENAV
+    function sidnavtoggle(){
+      sidenavbar.classList.toggle('active');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // Send a ping message to the server every 30 seconds
+        setInterval(() => {
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+              const pingPayload = JSON.stringify({
+                ping: 1
+              });
+              websocket.send(pingPayload);
+            }
+            }, 30000);
+
+    // Mobile More Dropdown Functions
+    function toggleMobileMore() {
+        const dropdown = document.getElementById('mobileMoreDropdown');
+        const overlay = document.getElementById('mobileMoreOverlay');
+        
+        if (dropdown && overlay) {
+            dropdown.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+    }
+
+    function closeMobileMore() {
+        const dropdown = document.getElementById('mobileMoreDropdown');
+        const overlay = document.getElementById('mobileMoreOverlay');
+        
+        if (dropdown && overlay) {
+            dropdown.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const moreButton = document.querySelector('.mobile-nav-more');
+        const dropdown = document.getElementById('mobileMoreDropdown');
+        
+        if (moreButton && dropdown && !moreButton.contains(event.target)) {
+            closeMobileMore();
+        }
+    });
+
+    // Loading Screen
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const body = document.body;
+            
+            loadingScreen.classList.add('fade-out');
+            body.classList.add('loaded');
+            
+            setTimeout(function() {
+                loadingScreen.style.display = 'none';
+            }, 500);
+        }, 2500);
+    });
+  </script>
+ </body>
+</html>
